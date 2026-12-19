@@ -18,7 +18,7 @@ Download `index.html` from this repository first.
 
 1. Install [NickelMenu](https://pgaskin.net/NickelMenu/) using [KoboPatch Web UI](https://kp.nicoverbruggen.be/) (guided USB or ZIP install), or manually (`KoboRoot.tgz` in `.kobo/`, then reboot).
 2. Copy `index.html` to `.adds/timer/index.html` via USB.
-3. Add this line to `.adds/nm/config`:
+3. Add this line to `.adds/nm/config` or `.adds/nm/webui-preset`:
 
 ```text
 menu_item :main :Focus Timer :nickel_browser :modal:file:///mnt/onboard/.adds/timer/index.html
