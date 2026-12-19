@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Break</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: #ffffff;
+      color: #000000;
+      font-family: sans-serif;
+    }
+    body {
+      display: table;
+      text-align: center;
+    }
+    .wrapper {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+      padding: 16px 5%;
+    }
+    .top-info {
+      margin-bottom: 14px;
+    }
+    #action-text {
+      font-size: 18px;
+      font-weight: bold;
+      color: #000000;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    #quote-text {
+      font-size: 14px;
+      font-weight: normal;
+      color: #000000;
+      line-height: 1.3;
+    }
+    #timer {
+      font-family: monospace;
+      font-size: 88px;
+      font-weight: bold;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: #000000;
+      margin-bottom: 18px;
+    }
+    .controls {
+      text-align: center;
+    }
+    button {
+      background: #ffffff;
+      border: 2px solid #000000;
+      color: #000000;
+      font-family: sans-serif;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      margin: 0 8px;
+      cursor: pointer;
+    }
+    button:active {
+      background: #000000;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="top-info">
+      <div id="action-text">Paused. Press play to start your 10 min break.</div>
+      <div id="quote-text">"Rest is not idleness."</div>
+    </div>
+
+    <div id="timer">10:00</div>
+
+    <div class="controls">
+      <button id="play-pause-btn" onclick="togglePlayPause()">Play</button>
+      <button onclick="skipSession()">Skip</button>
+    </div>
+  </div>
+
+  <script>
+    var timerEl = document.getElementById('timer');
+    var actionEl = document.getElementById('action-text');
+    var quoteEl = document.getElementById('quote-text');
+    var btnEl = document.getElementById('play-pause-btn');
+
+    var lastTimerText = timerEl.textContent;
+    var lastActionText = actionEl.textContent;
+    var lastQuoteText = quoteEl.textContent;
+    var lastBtnText = btnEl.textContent;
+
+    var isRunning = false;
+    var mode = 'break';
+    var timeLeft = 10 * 60;
+    var endTime = null;
+    var interval = null;
+    var lastUpdateMinute = null;
+
+    var actions = {
+      start: [
+        "Define what 'done' looks like before starting. Close extra tabs.",
+        "Phone out of sight. Even turned off, it drains your focus.",
+        "Accept the initial boredom. The first 10 minutes are just startup friction.",
+        "Commit to just 5 minutes. Momentum will handle the rest.",
+        "Protect your golden hours. Attack the hardest task right now."
+      ],
+      deep: [
+        "Single tab only. Starve your distractions, feed your focus.",
+        "Keep a notepad nearby. Write down stray thoughts and keep working.",
+        "2-minute rule: if a micro-task pops up, write it down for the break.",
+        "Deep work mode. Ignore notifications and stay locked in.",
+        "Less mental clutter means more power for deep thinking."
+      ],
+      push: [
+        "Push through the resistance. Discomfort means you are making progress.",
+        "Stay in the chair. Do not negotiate with distractions.",
+        "Focus on being productive instead of merely busy.",
+        "Keep building. Every minute here is a vote for your future self."
+      ],
+      finish: [
+        "Final sprint. Wrap up your current task.",
+        "Stop in mid-stride: write down the exact first step for your next session.",
+        "Document your progress before the break starts."
+      ],
+      break: [
+        "True break = zero screens. Do not check social media or messages.",
+        "Step away from the desk. Drink a full glass of water.",
+        "Stretch your back, roll your shoulders, and rest your eyes.",
+        "Let your mind wander. Your brain needs empty space to recover."
+      ]
+    };
+
+    var quotes = {
+      start: [
+        '"The time will pass anyway."',
+        '"Everything is difficult before it is easy."',
+        '"The secret of getting ahead is getting started."',
+        '"Action is the foundational key to all success."',
+        '"Amateurs sit and wait for inspiration, the rest of us just get up and go to work."',
+        '"Do the difficult things while they are easy and the great things while they are small."',
+        '"Begin at once to live, and count each separate day as a separate life."',
+        '"You do not have to be great to start, but you have to start to be great."',
+        '"Action cures fear. Indecision creates terror."',
+        '"One day or day one. You decide."'
+      ],
+      deep: [
+        '"Starve your distractions, feed your focus."',
+        '"Clarity about what matters provides clarity about what does not."',
+        '"If you do not produce, you will not thrive, no matter how skilled or talented you are."',
+        '"The more you try to do, the less you actually accomplish."',
+        '"Small tasks, in sufficient quantity, act like productivity termites."',
+        '"Focus on being productive instead of busy."',
+        '"You become what you give your attention to."',
+        '"Less mental clutter means more mental resources available for deep thinking."',
+        '"Where focus goes, energy flows."',
+        '"Multitasking is merely the opportunity to screw up more than one thing at a time."',
+        '"You do not rise to the level of your goals. You fall to the level of your systems."',
+        '"Every action you take is a vote for the type of person you wish to become."'
+      ],
+      push: [
+        '"Discipline beats motivation, habits get it done."',
+        '"We must all suffer one of two things: the pain of discipline or the pain of regret."',
+        '"Success is hard, struggle is hard. Choose your hard."',
+        '"Motivation comes and goes. When you are driven, whatever is in front of you gets done."',
+        '"Do not stop when you are tired. Stop when you are done."',
+        '"Discipline equals freedom."',
+        '"You cannot wish for both a strong character and an easy life."',
+        '"A comfort zone is a beautiful place, but nothing ever grows there."',
+        '"We either make ourselves happy or miserable, the amount of work is the same."',
+        '"The impediment to action advances action. What stands in the way becomes the way."',
+        '"You have power over your mind, not outside events. Realize this, and you will find strength."',
+        '"We suffer more often in imagination than in reality."',
+        '"He who cannot obey himself will be commanded."',
+        '"For a man to conquer himself is the first and noblest of all victories."'
+      ],
+      finish: [
+        '"Your outcomes are a lagging measure of your habits."',
+        '"Missing once is an accident. Missing twice is the start of a new habit."',
+        '"Every day it gets a little easier. But you gotta do it every day, that is the hard part."',
+        '"Life\'s greatest shortcut is constant effort."',
+        '"Small disciplines repeated with consistency every day lead to great achievements."',
+        '"Nothing great is created suddenly, any more than a bunch of grapes or a fig."',
+        '"It is not that we have little time, but more that we waste a good deal of it."',
+        '"Progress, not perfection."'
+      ],
+      break: [
+        '"When you stop worrying about what you cannot control, you have time to change the things you can."',
+        '"Productivity is not about doing more. It is about having less to do."',
+        '"Almost everything will work again if you unplug it for a few minutes, including you."',
+        '"Take rest; a field that has rested gives a bountiful crop."',
+        '"Rest is not idleness."',
+        '"Disconnect to reconnect."',
+        '"Breathe. Let go. Be present."'
+      ]
+    };
+
+    var pools = { actions: {}, quotes: {} };
+    var lastShown = { actions: {}, quotes: {} };
+
+    function setTimerText(text) {
+      if (text !== lastTimerText) {
+        timerEl.textContent = text;
+        lastTimerText = text;
+      }
+    }
+
+    function setActionText(text) {
+      if (text !== lastActionText) {
+        actionEl.textContent = text;
+        lastActionText = text;
+      }
+    }
+
+    function setQuoteText(text) {
+      if (text !== lastQuoteText) {
+        quoteEl.textContent = text;
+        lastQuoteText = text;
+      }
+    }
+
+    function setBtnText(text) {
+      if (text !== lastBtnText) {
+        btnEl.textContent = text;
+        lastBtnText = text;
+      }
+    }
+
+    function updateTitle() {
+      var newTitle = (mode === 'focus') ? 'Focus' : 'Break';
+      if (document.title !== newTitle) {
+        document.title = newTitle;
+      }
+    }
+
+    function getNextFromPool(category, phase, sourceObj) {
+      if (!pools[category][phase] || pools[category][phase].length === 0) {
+        var freshPool = sourceObj[phase].slice();
+        for (var i = freshPool.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var temp = freshPool[i];
+          freshPool[i] = freshPool[j];
+          freshPool[j] = temp;
+        }
+        if (freshPool.length > 1 && freshPool[freshPool.length - 1] === lastShown[category][phase]) {
+          var duplicate = freshPool.pop();
+          freshPool.unshift(duplicate);
+        }
+        pools[category][phase] = freshPool;
+      }
+      var nextItem = pools[category][phase].pop();
+      lastShown[category][phase] = nextItem;
+      return nextItem;
+    }
+
+    function getCurrentPhase() {
+      if (mode === 'break') return 'break';
+      var minsLeft = Math.ceil(timeLeft / 60);
+      if (minsLeft > 40) return 'start';
+      if (minsLeft > 20) return 'deep';
+      if (minsLeft > 8) return 'push';
+      return 'finish';
+    }
+
+    function padZero(num) {
+      return num < 10 ? '0' + num : '' + num;
+    }
+
+    function togglePlayPause() {
+      if (isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      setBtnText('Pause');
+
+      endTime = new Date().getTime() + timeLeft * 1000;
+      lastUpdateMinute = Math.ceil(timeLeft / 60);
+
+      updateContent(false);
+
+      interval = setInterval(function () {
+        var remainingMs = endTime - new Date().getTime();
+        timeLeft = Math.max(0, Math.ceil(remainingMs / 1000));
+        updateDisplay();
+
+        var currentMinute = Math.ceil(timeLeft / 60);
+        if (currentMinute !== lastUpdateMinute && (currentMinute % 5 === 0 || currentMinute === 8 || currentMinute === 1)) {
+          lastUpdateMinute = currentMinute;
+          updateContent(false);
+        }
+
+        if (timeLeft <= 0) {
+          switchMode(true);
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      isRunning = false;
+      clearInterval(interval);
+      setBtnText('Play');
+      setActionText('Paused. Take a breath, press play when ready.');
+    }
+
+    function skipSession() {
+      switchMode(isRunning);
+    }
+
+    function switchMode(autoPlay) {
+      clearInterval(interval);
+      mode = (mode === 'focus') ? 'break' : 'focus';
+      timeLeft = (mode === 'focus' ? 50 : 10) * 60;
+      updateTitle();
+      updateDisplay();
+
+      if (autoPlay) {
+        isRunning = false;
+        startTimer();
+      } else {
+        isRunning = false;
+        setBtnText('Play');
+        updateContent(true);
+      }
+    }
+
+    function updateDisplay() {
+      var m = Math.floor(timeLeft / 60);
+      var s = timeLeft % 60;
+      setTimerText(padZero(m) + ':' + padZero(s));
+    }
+
+    function updateContent(isPausedPreview) {
+      var phase = getCurrentPhase();
+
+      setQuoteText(getNextFromPool('quotes', phase, quotes));
+
+      if (isPausedPreview) {
+        setActionText((mode === 'focus') ? 'Up next: 50 min focus.' : 'Up next: 10 min break.');
+      } else {
+        setActionText(getNextFromPool('actions', phase, actions));
+      }
+    }
+  </script>
+
+</body>
+</html>
