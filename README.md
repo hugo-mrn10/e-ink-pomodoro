@@ -16,7 +16,7 @@ Download `index.html` from this repository first.
 
 ### Kobo (NickelMenu)
 
-1. Install [NickelMenu](https://pgaskin.net/NickelMenu/) (`KoboRoot.tgz` in `.kobo/`, then reboot).
+1. Install [NickelMenu](https://pgaskin.net/NickelMenu/) using [KoboPatch Web UI](https://kp.nicoverbruggen.be/) (guided USB or ZIP install), or manually (`KoboRoot.tgz` in `.kobo/`, then reboot).
 2. Copy `index.html` to `.adds/timer/index.html` via USB.
 3. Add this line to `.adds/nm/config`:
 
