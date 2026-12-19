@@ -15,7 +15,7 @@ An ultra-lightweight Pomodoro timer (50 min Focus / 10 min Break) built for e-in
 
 ## Installation
 
-### 1. Online (Recommended — works on most e-readers)
+### 1. Online (Recommended  works on most e-readers)
 
 Enable **GitHub Pages** on your repository (**Settings → Pages**), then open this URL in your e-reader's web browser and bookmark it:
 
