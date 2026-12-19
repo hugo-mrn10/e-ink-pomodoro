@@ -26,8 +26,6 @@ menu_item :main :Focus Timer :nickel_browser :modal:file:///mnt/onboard/.adds/ti
 
 4. Safely eject your Kobo. **Focus Timer** appears in NickelMenu.
 
-> Keep `modal:`. On firmware `4.23.15505+`, omitting it hides the exit button unless you also add `menu_item :browser :Quit :nickel_misc :home`.
-
 ### Kindle
 
 Copy `index.html` to the root of your Kindle via USB, then open `file:///mnt/us/index.html` in the browser (three slashes). Local `file://` pages cannot be bookmarked on Kindle, and storage is session-only.
